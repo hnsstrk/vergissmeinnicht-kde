@@ -71,7 +71,9 @@ remove one.
   data/*.metainfo.xml`, the `--test-flow` run below (the CI runs it
   unconditionally, with `VMN_AI_MOCK`/`VMN_STT_MOCK` set), and the interaction
   test `--test-input` against the seeded demo dataset. `FLOW-ENDE: alles grün`
-  and `INPUT-ENDE: alles grün` must appear in the logs.
+  and `INPUT-ENDE: alles grün` must appear in the logs, and no
+  `FLOW-INFO … übersprungen` line may — the CI fails on a skipped AI or
+  dictation part even when the run reports itself green.
 - Functional changes: extend the `--test-flow` checks in `app/qml/Main.qml`
   when they touch bridge invokables — never delete existing checks when
   resolving a conflict there — and run the flow against disposable
