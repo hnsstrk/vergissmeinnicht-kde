@@ -78,6 +78,45 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   binary that hangs (stuck GPU initialization, dead network mount) is
   terminated and counts as unavailable instead of freezing the app.
 
+
+- Combo box popups on the settings pages could cover the whole settings
+  window (UI-7, #34, customer report with 15 installed models): the
+  Kirigami Addons `FormComboBoxDelegate` sets no height limit on its
+  internal combo box popup, and once the list grew taller than the space
+  below the field, Qt's popup positioner shifted it over the entire
+  window. All settings combos now share a delegate that caps the popup
+  at roughly ten entries (never taller than the window) and makes the
+  list scroll beyond that; the popup stays anchored to its field and no
+  longer overlaps the category sidebar. Clicking anywhere on the row
+  (label area included) opens the list — for the editable model combo
+  the text area keeps the cursor for manual entry, which the "Load
+  models" description already points out; manual entry and offline
+  behavior from AI-A4 are unchanged. A regression guard
+  (`--test-dialog=settings-ai-combo`) opens the model popup with 15
+  sample entries headlessly, reports `COMBO-FAIL` if it is missing or
+  unbounded, and grabs a screenshot.
+
+- The delete confirmation on the maintenance settings page opened behind
+  the settings window (UI-8, #35, customer report): since the categorized
+  settings (UI-4, #30) the pages live in the Kirigami Addons
+  `ConfigWindow` — a separate window — while `Kirigami.PromptDialog`
+  anchors to `applicationWindow().overlay`, which resolves through the
+  page's creation context to the **main** window. The purge and restore
+  confirmations are now parented to the overlay of the window the page
+  actually lives in, appearing in front of and modal to the settings
+  window. Same root-cause family as the 0.3.1 FormCard popup fix. The
+  export file dialog is a native window-modal dialog attached to the
+  settings window and was not affected. A regression guard
+  (`--test-dialog=settings-purge`) opens the confirmation headlessly,
+  reports `DIALOG-FAIL` if it is not anchored to the settings window,
+  and grabs a screenshot with the open dialog.
+
+- The AI request timeout was 120 s, which a local reasoning model exceeds:
+  measured against Ollama with `qwen3.6:27b`, a single interpretation took
+  90-163 s, so requests aborted while the backend was still working. The
+  timeout is now 300 s — a safety net against stuck connections, not a
+  patience limit (the request can always be cancelled).
+
 ### Added
 
 - Dictation got its own settings category (#47): the speech-input section
@@ -246,46 +285,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   four to seven letters, 2 beyond that, none for shorter ones) catches
   slips such as `prüfem`. Exact substring matching runs first and is
   unchanged, and `project:`/`tag:`/`status:` stay exact (UI-3, #29).
-
-### Fixed
-
-- Combo box popups on the settings pages could cover the whole settings
-  window (UI-7, #34, customer report with 15 installed models): the
-  Kirigami Addons `FormComboBoxDelegate` sets no height limit on its
-  internal combo box popup, and once the list grew taller than the space
-  below the field, Qt's popup positioner shifted it over the entire
-  window. All settings combos now share a delegate that caps the popup
-  at roughly ten entries (never taller than the window) and makes the
-  list scroll beyond that; the popup stays anchored to its field and no
-  longer overlaps the category sidebar. Clicking anywhere on the row
-  (label area included) opens the list — for the editable model combo
-  the text area keeps the cursor for manual entry, which the "Load
-  models" description already points out; manual entry and offline
-  behavior from AI-A4 are unchanged. A regression guard
-  (`--test-dialog=settings-ai-combo`) opens the model popup with 15
-  sample entries headlessly, reports `COMBO-FAIL` if it is missing or
-  unbounded, and grabs a screenshot.
-
-- The delete confirmation on the maintenance settings page opened behind
-  the settings window (UI-8, #35, customer report): since the categorized
-  settings (UI-4, #30) the pages live in the Kirigami Addons
-  `ConfigWindow` — a separate window — while `Kirigami.PromptDialog`
-  anchors to `applicationWindow().overlay`, which resolves through the
-  page's creation context to the **main** window. The purge and restore
-  confirmations are now parented to the overlay of the window the page
-  actually lives in, appearing in front of and modal to the settings
-  window. Same root-cause family as the 0.3.1 FormCard popup fix. The
-  export file dialog is a native window-modal dialog attached to the
-  settings window and was not affected. A regression guard
-  (`--test-dialog=settings-purge`) opens the confirmation headlessly,
-  reports `DIALOG-FAIL` if it is not anchored to the settings window,
-  and grabs a screenshot with the open dialog.
-
-- The AI request timeout was 120 s, which a local reasoning model exceeds:
-  measured against Ollama with `qwen3.6:27b`, a single interpretation took
-  90-163 s, so requests aborted while the backend was still working. The
-  timeout is now 300 s — a safety net against stuck connections, not a
-  patience limit (the request can always be cancelled).
 
 ### Changed
 
