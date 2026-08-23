@@ -19,6 +19,35 @@ deliberately identical between the ports so fixes can travel.
   `README.de.md` is the intentional German counterpart.
 - **Commit messages: English.**
 
+## How code gets written
+
+The ponytail plugin is enabled here (`.claude/settings.json`) and loads its
+"lazy senior dev" ruleset at every session start: build it only if it has to
+exist, standard library and native platform before custom code, no abstraction
+nobody asked for, the shortest diff you actually understand. That ruleset is
+loaded, not repeated here. It reinforces "Patterns to reuse" below — reach for
+`start_sync`, `quick_capture_preview_json` or `bulk_apply` before writing a
+third way to do the same thing.
+
+**Where it collides with this file, this file wins.** Three places where it
+does:
+
+- **The Definition of Done is not boilerplate.** CHANGELOG, both READMEs, the
+  po catalogues, the screenshots and the `--test-flow` checks are explicitly
+  requested work, and ponytail exempts what was explicitly requested.
+  "Shortest working diff" is about the solution, never about the proof.
+- **`ponytail:` comments follow the German comment rule.** The marker itself
+  stays `ponytail:` — the debt ledger greps for it — but the sentence behind
+  it is German, like every other comment in the tree.
+- **Reporting.** ponytail caps explanations at three short lines; the user asks
+  for a closing report of what changed and what was found and left alone. An
+  explicit request outranks the cap, and ponytail says so itself.
+
+The existing checks are not cut back. ponytail asks for one runnable check
+behind non-trivial logic; the `--test-flow` and `--test-input` runs already
+exceed that. Its rule applies where no check exists yet, never as a reason to
+remove one.
+
 ## Build pipeline duties
 
 - New QML file → register in `qml_files([...])` in `app/build.rs`.
@@ -36,6 +65,13 @@ deliberately identical between the ports so fixes can travel.
 
 - `cargo test --workspace` green; `cargo clippy --workspace --all-targets
   -- -D warnings` clean (`--all-targets` covers test and example code).
+- The CI runs four more gates — run them before you call a change done:
+  `for po in po/*.po; do msgfmt --check -o /dev/null "$po"; done`,
+  `desktop-file-validate data/*.desktop` plus `appstreamcli validate --no-net
+  data/*.metainfo.xml`, the `--test-flow` run below (the CI runs it
+  unconditionally, with `VMN_AI_MOCK`/`VMN_STT_MOCK` set), and the interaction
+  test `--test-input` against the seeded demo dataset. `FLOW-ENDE: alles grün`
+  and `INPUT-ENDE: alles grün` must appear in the logs.
 - Functional changes: extend the `--test-flow` checks in `app/qml/Main.qml`
   when they touch bridge invokables — never delete existing checks when
   resolving a conflict there — and run the flow against disposable

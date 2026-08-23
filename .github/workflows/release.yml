@@ -35,7 +35,7 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           mkdir -p dist/vergissmeinnicht-$VERSION
           cp target/release/vergissmeinnicht dist/vergissmeinnicht-$VERSION/
-          cp -r data po scripts LICENSE README.md dist/vergissmeinnicht-$VERSION/
+          cp -r data po scripts LICENSE README.md README.de.md dist/vergissmeinnicht-$VERSION/
           tar -C dist -czf vergissmeinnicht-$VERSION-linux-x86_64.tar.gz vergissmeinnicht-$VERSION
           sha256sum vergissmeinnicht-$VERSION-linux-x86_64.tar.gz > vergissmeinnicht-$VERSION-linux-x86_64.tar.gz.sha256
 
@@ -47,6 +47,7 @@ jobs:
             grab && /^## \[/ {exit}
             grab {print}
           ' CHANGELOG.md > release-notes.md
+          [ -s release-notes.md ] || { echo "::error::CHANGELOG.md has no [$VERSION] section"; exit 1; }
           cat .github/release-footer.md >> release-notes.md 2>/dev/null || true
 
       - name: Create GitHub release

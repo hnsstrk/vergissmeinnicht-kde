@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-08-23
+
 ### Fixed
 
 - The sync server URL no longer disappears from the configuration (#38).
@@ -561,7 +563,8 @@ feature-comparable for the daily-driver workflows.
 - Packaging: desktop file, scalable icon, AppStream metainfo,
   `scripts/install-local.sh`, CI and release workflows (Arch container).
 
-[Unreleased]: https://github.com/hnsstrk/vergissmeinnicht-kde/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/hnsstrk/vergissmeinnicht-kde/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/hnsstrk/vergissmeinnicht-kde/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/hnsstrk/vergissmeinnicht-kde/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/hnsstrk/vergissmeinnicht-kde/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/hnsstrk/vergissmeinnicht-kde/compare/v0.2.4...v0.3.0
