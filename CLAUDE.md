@@ -36,12 +36,12 @@ does:
   po catalogues, the screenshots and the `--test-flow` checks are explicitly
   requested work, and ponytail exempts what was explicitly requested.
   "Shortest working diff" is about the solution, never about the proof.
-- **`ponytail:` comments follow the German comment rule.** The marker itself
-  stays `ponytail:` — the debt ledger greps for it — but the sentence behind
+- **`shortcut:` comments follow the German comment rule.** The marker itself
+  stays `shortcut:` — `/ponytail-debt` greps for it — but the sentence behind
   it is German, like every other comment in the tree.
-- **Reporting.** ponytail caps explanations at three short lines; the user asks
-  for a closing report of what changed and what was found and left alone. An
-  explicit request outranks the cap, and ponytail says so itself.
+- **Reporting.** ponytail ends a reply with one or two lines; the user asks
+  for a closing report of what changed and what was found and left alone. The
+  report wins.
 
 The existing checks are not cut back. ponytail asks for one runnable check
 behind non-trivial logic; the `--test-flow` and `--test-input` runs already
